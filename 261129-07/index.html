@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Funding Day Workbench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm working tool, newspaper graphics-desk clarity
+   IDEA: a printed run sheet for the day, times hanging in the margin
+   PICTURE: the schedule itself, with a live tally bar on top
+   COLOUR and TYPE: pale pink ground, ink, teal for prequalified, claret for no offer; Libre Franklin
+   LAYOUT: tally band, then today's checks, then application days, then copy-out */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f3,#2a201c);--ink:light-dark(#1a1817,#f3e9e5);
+--mute:light-dark(#5d5552,#b9aca7);--line:light-dark(#efc9bf,#463833);
+--teal:light-dark(#0d7680,#4fb7c0);--claret:light-dark(#990f3d,#e06a8f);--gold:light-dark(#8a5a00,#e0b050)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+h2{font-weight:800;font-size:24px;margin:28px 0 4px}
+.sub{color:var(--mute);margin:0}
+.tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font-size:clamp(24px,4vw,34px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat span{font-size:13px;color:var(--mute)}
+.meter{height:10px;border-radius:5px;background:var(--line);margin-top:14px;overflow:hidden;display:flex}
+.meter i{display:block;height:100%;transition:width .3s}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+.list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:92px minmax(0,1fr);gap:4px 16px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;padding:14px}
+.row[data-s=yes]{border-left-color:var(--teal)}.row[data-s=no]{border-left-color:var(--claret)}.row[data-s=skip]{border-left-color:var(--mute)}
+.time{font-weight:800;font-size:20px;white-space:nowrap;line-height:1.2}
+.time small{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+.who{font-weight:800;font-size:19px}
+.how{font-size:15px;color:var(--mute);margin:2px 0 10px}
+.how a{color:var(--teal);font-weight:600;overflow-wrap:anywhere}
+.fields{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:10px}
+.fields .wide{grid-column:1/-1}
+label{font-size:13px;color:var(--mute);display:block}
+select,input{width:100%;font:16px "Libre Franklin",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;margin-top:2px}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;margin:0 8px 0 0;accent-color:var(--teal)}
+.chk{display:flex;align-items:center;font-size:15px;color:var(--ink);min-height:44px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+button{font:600 16px "Libre Franklin",system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+#out{width:100%;min-height:160px;font:14px/1.5 ui-monospace,Menlo,monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:10px}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+
+.ask{display:inline-block;margin:4px 0 2px;padding:4px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--teal);color:var(--ink);font-weight:600;font-size:14px}
+.ask span{color:var(--teal);font-weight:800;margin-right:4px}
+.call{font-size:14px;font-weight:600;color:var(--teal);margin:2px 0 0}
+#msg{font-size:14px;color:var(--teal);min-height:20px;margin-top:6px}
+@media(max-width:600px){.tally{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:minmax(0,1fr)}.fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fields .st{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>Funding Day Workbench</h1>
+  <p class="sub">Soft-check run for Sunday, Nov 29. Open each link, then record what came back.</p>
+  <div class="tally">
+    <div class="stat"><b id="tDone">0/9</b><span>checks done today</span></div>
+    <div class="stat"><b id="tYes">0</b><span>prequalified</span></div>
+    <div class="stat"><b id="tAmt">$0</b><span>total offered</span></div>
+    <div class="stat"><b id="tPlan">$0</b><span>marked “will apply”</span></div>
+  </div>
+  <div class="meter" aria-hidden="true"><i id="mYes" style="background:var(--teal)"></i><i id="mNo" style="background:var(--claret)"></i><i id="mSkip" style="background:var(--mute)"></i></div>
+
+  <h2>Today’s soft checks</h2>
+  <p class="sub">These are soft pulls only. Don’t press a final “apply” button today. Each link opens in a new tab: do the check, close that tab, and come back here to type the result. Everything you type saves automatically.</p>
+  <ol class="list" id="today"></ol>
+
+  <h2>Application days</h2>
+  <p class="sub">Monday Nov 30 and Tuesday Dec 1, in plan order. Fill these in on the day.</p>
+  <ol class="list" id="later"></ol>
+
+  <h2>Copy results</h2>
+  <p class="sub">Copy this summary and paste it into the chat, and I’ll go from there.</p>
+  <div class="btns"><button id="copy">Copy summary</button><button class="ghost" id="reset">Clear all entries</button></div>
+  <div id="msg" role="status"></div>
+  <textarea id="out" readonly aria-label="Results summary"></textarea>
+  <p class="note">Entries are saved in this browser only. Use Copy summary to keep a record somewhere else.</p>
+</div>
+
+<script>
+{
+const PNC_SW='https://lending.pnc.com/ccsw/getting-started?promoCode=base', PNC_CU='https://lending.pnc.com/cccu/getting-started?promoCode=base';
+const items=[
+ {id:'citi',ask:'Mon: Diamond Preferred $10,000 + Double Cash $8,000',g:'today',t:'1:00 PM',who:'Citi',kind:'Card',url:'https://online.citi.com/US/ag/cards/pre-qualify',how:'Pre-qualify form, then “See offers.” Note whether Diamond Preferred and Double Cash both show.'},
+ {id:'disc',ask:'Mon: $8,000',g:'today',t:'1:10 PM',who:'Discover',kind:'Card',url:'https://www.discovercard.com/application/preapproval/initial',how:'Preapproval form, then “Check Now.”'},
+ {id:'apple',ask:'Mon: accept the offer (planned $10,000)',g:'today',t:'1:20 PM',who:'Apple Card',kind:'Card',url:'',how:'No link. On his iPhone, open Wallet, tap +, then Apple Card. Write down the limit and APR. Do not accept.'},
+ {id:'truist',ask:'Mon: Future $5,000 + Enjoy Cash $5,000',g:'today',t:'1:30 PM',who:'Truist',kind:'Card',url:'https://dcfo.digitalcommerce.truist.com/product/ccc',how:'“Check for offers” form (soft pull). Note Future and Enjoy Cash.'},
+ {id:'pnc',ask:'Mon: one card, $8,000',g:'today',t:'1:40 PM',who:'PNC',kind:'Card',links:[['Spend Wise pre-approval',PNC_SW],['Cash Unlimited pre-approval',PNC_CU]],how:'“See if I’m Pre-Approved” for each card. (The bare lending.pnc.com address shows an error; these direct links work.)'},
+ {id:'sofi',ask:'Tue: $20,000, 36 months',g:'today',t:'1:50 PM',who:'SoFi',kind:'Loan',url:'https://www.sofi.com/personal-loans/',how:'Tap “View Your Rate.” Write down the 36-month no-fee and fee APRs, and the 60-month APR.',apr:'36 mo no-fee APR (%)',extra:[['x1','36 mo fee APR (%)'],['x2','60 mo APR (%)']]},
+ {id:'nfcu',ask:'Tue: Platinum $10,000 · loan $20,000 · GO BIZ $15,000',g:'today',t:'2:00 PM',who:'Navy Federal',kind:'Card',url:'https://www.navyfederal.org/loans-cards/credit-cards/prequalification.html',how:'Credit card prequalification page. It may show no dollar amount.'},
+ {id:'penfed',ask:'Mon: loan $20,000 + card $2,500',g:'today',t:'2:10 PM',who:'PenFed',kind:'Loan',url:'https://www.penfed.org/loans',how:'Personal Loans, then “Check Your Rate.” Write down the 36 and 60 month rates.',apr:'36 mo APR (%)',extra:[['x1','60 mo APR (%)']]},
+ {id:'dcu',ask:'Mon: auto loan up to $27,800 + Visa $3,000',g:'today',t:'6:00 PM',who:'DCU',kind:'Offers',url:'',how:'No link. DCU Digital Banking app, then Offers. Look only.'},
+ {id:'m1',ask:'$10,000',g:'later',t:'10:00 AM',day:'Mon',who:'Alliant',kind:'Card',url:'https://www.alliantcreditunion.org',how:'Visa Platinum, $10,000. TransUnion. First application of the round.'},
+ {id:'m2',ask:'$10,000',g:'later',t:'10:15 AM',day:'Mon',who:'Citi Diamond Preferred',kind:'Card',url:'https://online.citi.com/US/ag/cards/pre-qualify',how:'$10,000. Equifax.'},
+ {id:'m3',ask:'$8,000',g:'later',t:'10:20 AM',day:'Mon',who:'Citi Double Cash',kind:'Card',url:'',how:'$8,000, same session (two cards on one inquiry). Skip if the first Citi card is denied.'},
+ {id:'m4',ask:'Up to $27,800 · 60 to 65 months',g:'later',t:'10:35 AM',day:'Mon',who:'DCU auto loan',kind:'Loan',url:'',how:'Up to $27,800, 60 to 65 months. Equifax. If it goes pending, hold Tuesday’s Navy Federal and SoFi loans until DCU decides.'},
+ {id:'m5',ask:'$3,000',g:'later',t:'10:40 AM',day:'Mon',who:'DCU Visa Platinum',kind:'Card',url:'',how:'$3,000, same session.'},
+ {id:'m6',ask:'$20,000 · 36 or 60 months',g:'later',t:'11:00 AM',day:'Mon',who:'PenFed personal loan',kind:'Loan',url:'https://www.penfed.org/loans',how:'$20,000. Term from the plan call above (36, or 60 if same rate). List every loan and card approved earlier today.'},
+ {id:'m7',ask:'$2,500',g:'later',t:'11:05 AM',day:'Mon',who:'PenFed Power Cash Rewards',kind:'Card',url:'',how:'$2,500, same session.'},
+ {id:'m8',ask:'The offered limit',g:'later',t:'11:25 AM',day:'Mon',who:'Apple Card (accept)',kind:'Card',url:'',how:'Accept the offer in Wallet. If it’s gone, rerun the check first.'},
+ {id:'m9',ask:'$8,000',g:'later',t:'11:40 AM',day:'Mon',who:'PNC card',kind:'Card',links:[['Spend Wise',PNC_SW],['Cash Unlimited',PNC_CU]],how:'$8,000. The card the soft check preapproved (one card only). Experian.'},
+ {id:'m10',ask:'$5,000',g:'later',t:'11:55 AM',day:'Mon',who:'Truist Future',kind:'Card',url:'https://dcfo.digitalcommerce.truist.com/product/ccc',how:'$5,000. Equifax. Reconsider if the soft check showed nothing.'},
+ {id:'m11',ask:'$5,000',g:'later',t:'12:00 PM',day:'Mon',who:'Truist Enjoy Cash 1.5%',kind:'Card',url:'',how:'$5,000, same session. The 1.5% choice is permanent.'},
+ {id:'m12',ask:'$8,000',g:'later',t:'1:00 PM',day:'Mon',who:'Discover it',kind:'Card',url:'https://www.discovercard.com/application/preapproval/initial',how:'$8,000. TransUnion. Last application of Monday.'},
+ {id:'t1',ask:'$10,000 or more',g:'later',t:'10:00 AM',day:'Tue',who:'Navy Federal Platinum',kind:'Card',url:'https://www.navyfederal.org/loans-cards/credit-cards/prequalification.html',how:'$10,000 (ask for more if the form allows). TransUnion.'},
+ {id:'t2',ask:'$20,000 · 36 months',g:'later',t:'10:15 AM',day:'Tue',who:'Navy Federal personal loan',kind:'Loan',url:'',how:'$20,000, 36 months (hard pull, no prequalification).'},
+ {id:'t3',ask:'$35,000 (optional)',g:'later',t:'10:20 AM',day:'Tue',who:'🧩 Navy Federal second loan',kind:'Optional',url:'',how:'$35,000, optional, not counted. Decide first; tell Claude before submitting so the sequence can be reassessed.'},
+ {id:'t4',ask:'$15,000',g:'later',t:'10:30 AM',day:'Tue',who:'Navy Federal GO BIZ',kind:'Card',url:'',how:'$15,000. Experian. Personal income $95,525; business revenue $224,000.'},
+ {id:'t5',ask:'$20,000 · 36 months',g:'later',t:'11:00 AM',day:'Tue',who:'SoFi personal loan',kind:'Loan',url:'https://www.sofi.com/personal-loans/',how:'$20,000, 36 months, option from the plan call above. If SoFi asks for income documents: close it and resubmit Thu Dec 3.'},
+ {id:'t6',ask:'Any increase',g:'later',t:'12:15 PM',day:'Tue',who:'Capital One limit increase',kind:'Limit',url:'',how:'Request the increase from inside his Capital One app or account. Bonus, not counted. Don’t call if declined.'},
+ {id:'t7',ask:'$8,000 (bonus)',g:'later',t:'After all',day:'Tue',who:'Citi Strata (bonus)',kind:'Card',url:'',how:'$8,000, after all decisions, with all three credit reports frozen. Unfreeze before the car purchase.'}
+];
+const KEY='fdw-v1';let st={};
+try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){st={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const opts=[['','Not done yet'],['yes','Prequalified / approved'],['no','No offer / declined'],['skip','Skipped']];
+const rowHTML=it=>`<li class="row" id="r-${it.id}">
+ <div class="time">${it.t}<small>${it.day||'Today'} · ${it.kind}</small></div>
+ <div><div class="who">${it.who}</div>${it.ask?`<div class="ask"><span>${it.g==='today'?'Plan to ask for':'Ask for'}</span> ${it.ask}</div>`:''}
+  <p class="how">${it.links?it.links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`).join(' · ')+' · ':it.url?`<a href="${it.url}" target="_blank" rel="noopener">Open ${it.who} page</a> · `:''}${it.how}</p>
+  <div class="fields">
+   <div class="st"><label for="${it.id}-s">Result</label><select id="${it.id}-s">${opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>
+   <div><label for="${it.id}-a">Limit or amount ($)</label><input id="${it.id}-a" inputmode="decimal" placeholder="0"></div>
+   <div><label for="${it.id}-r">${it.apr||'APR (%)'}</label><input id="${it.id}-r" inputmode="decimal" placeholder="—"></div>
+   ${(it.extra||[]).map(x=>`<div><label for="${it.id}-${x[0]}">${x[1]}</label><input id="${it.id}-${x[0]}" inputmode="decimal" placeholder="—"></div>`).join('')}
+   ${it.extra?`<p class="call wide" id="${it.id}-call"></p>`:''}
+   <div class="wide"><label for="${it.id}-n">Notes (card name, term, intro APR)</label><input id="${it.id}-n"></div>
+   <label class="chk wide"><input type="checkbox" id="${it.id}-p">Will apply</label>
+  </div></div></li>`;
+document.getElementById('today').innerHTML=items.filter(i=>i.g==='today').map(rowHTML).join('');
+document.getElementById('later').innerHTML=items.filter(i=>i.g==='later').map(rowHTML).join('');
+const num=v=>{const n=parseFloat(String(v||'').replace(/[$,\s]/g,''));return isFinite(n)?n:0};
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+function fill(){for(const it of items){const s=st[it.id]||{};
+ document.getElementById(it.id+'-s').value=s.s||'';document.getElementById(it.id+'-a').value=s.a||'';
+ document.getElementById(it.id+'-r').value=s.r||'';document.getElementById(it.id+'-n').value=s.n||'';
+ document.getElementById(it.id+'-p').checked=!!s.p;
+ (it.extra||[]).forEach(x=>{document.getElementById(it.id+'-'+x[0]).value=s[x[0]]||''})}}
+function render(){
+ const today=items.filter(i=>i.g==='today');let done=0,yes=0,no=0,skip=0,amt=0,plan=0;
+ for(const it of items){const s=st[it.id]||{};document.getElementById('r-'+it.id).dataset.s=s.s||'';
+  if(s.s==='yes'){amt+=num(s.a);if(s.p)plan+=num(s.a)}
+  if(it.g==='today'&&s.s){done++;if(s.s==='yes')yes++;if(s.s==='no')no++;if(s.s==='skip')skip++}}
+ document.getElementById('tDone').textContent=done+'/'+today.length;
+ document.getElementById('tYes').textContent=yes;
+ document.getElementById('tAmt').textContent=money(amt);
+ document.getElementById('tPlan').textContent=money(plan);
+ const w=n=>(n/today.length*100)+'%';
+ document.getElementById('mYes').style.width=w(yes);document.getElementById('mNo').style.width=w(no);document.getElementById('mSkip').style.width=w(skip);
+ const lab=Object.fromEntries(opts);
+ const lines=items.map(it=>{const s=st[it.id]||{};
+  let l=`${it.day||'Sun'} ${it.t} ${it.who}: ${s.s?lab[s.s]:'not done'}`;
+  if(s.a)l+=`, ${money(num(s.a))}`;if(s.r)l+=`, ${s.r}% APR`;if(s.x1)l+=`, ${s.x1}%`;if(s.x2)l+=`, ${s.x2}%`;if(s.p)l+=`, will apply`;if(s.n)l+=` (${s.n})`;return l});
+ lines.push('',`Prequalified today: ${yes}. Total offered: ${money(amt)}. Marked will apply: ${money(plan)}.`);
+ const P=st.penfed||{},S=st.sofi||{};const p36=num(P.r),p60=num(P.x1),s36=num(S.r),sf=num(S.x1);
+ const pc=document.getElementById('penfed-call'),sc=document.getElementById('sofi-call');
+ pc.textContent=(P.r&&P.x1)?(p60<=p36?`Plan call: apply for 60 months (same or lower rate: ${p60}% vs ${p36}%).`:`Plan call: apply for 36 months (${p36}% beats ${p60}% at 60).`):'Plan call appears when both rates are in: 36 months, or 60 if the rate is the same.';
+ sc.textContent=(S.r&&S.x1)?(sf<s36?`Plan call: take the fee option (${sf}% APR is lower than ${s36}% no-fee).`:`Plan call: take the no-fee option (${s36}% is at or below the fee option’s ${sf}%).`):'Plan call appears when both 36-month APRs are in: the fee option only if its APR is lower.';
+ if(P.r&&P.x1)lines.push(pc.textContent.replace('Plan call','PenFed'));if(S.r&&S.x1)lines.push(sc.textContent.replace('Plan call','SoFi'));
+ document.getElementById('out').value=lines.join('\n');
+}
+document.addEventListener('input',e=>{const m=(e.target.id||'').match(/^(\w+)-(s|a|r|n|p|x1|x2)$/);if(!m)return;
+ const s=st[m[1]]=st[m[1]]||{};s[m[2]]=e.target.type==='checkbox'?e.target.checked:e.target.value;save();render()});
+document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'||e.target.type==='checkbox')e.target.dispatchEvent(new Event('input',{bubbles:true}))});
+const msg=document.getElementById('msg');let armed=false;
+document.getElementById('copy').addEventListener('click',async()=>{const t=document.getElementById('out');
+ try{await navigator.clipboard.writeText(t.value);msg.textContent='Copied. Paste it into the chat.'}
+ catch(e){t.focus();t.select();msg.textContent='Copy was blocked here. The text is selected, so copy it by hand.'}});
+document.getElementById('reset').addEventListener('click',e=>{
+ if(!armed){armed=true;e.target.textContent='Tap again to clear';setTimeout(()=>{armed=false;e.target.textContent='Clear all entries'},4000);return}
+ st={};save();fill();render();armed=false;e.target.textContent='Clear all entries';msg.textContent='Cleared.'});
+fill();render();
+}
+</script>
+
+</body>
+</html>

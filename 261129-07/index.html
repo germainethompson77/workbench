@@ -57,6 +57,7 @@ button.ghost{background:transparent;color:var(--ink)}
 .ask{display:inline-block;margin:4px 0 2px;padding:4px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--teal);color:var(--ink);font-weight:600;font-size:14px}
 .ask span{color:var(--teal);font-weight:800;margin-right:4px}
 .mem{display:inline-block;margin:4px 6px 2px 0;padding:4px 10px;border-radius:8px;background:var(--teal);color:var(--card);font-weight:700;font-size:14px}
+.ask.hold{border-color:var(--claret);color:var(--claret);font-weight:700}
 .call{font-size:14px;font-weight:600;color:var(--teal);margin:2px 0 0}
 #msg{font-size:14px;color:var(--teal);min-height:20px;margin-top:6px}
 @media(max-width:600px){.tally{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:minmax(0,1fr)}.fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fields .st{grid-column:1/-1}}
@@ -122,7 +123,8 @@ const items=[
  {id:'t4',mem:'Navy Federal',ask:'$15,000',g:'later',t:'10:30 AM',day:'Tue',who:'Navy Federal GO BIZ',kind:'Card',url:'',how:'$15,000. Experian. Personal income $95,525; business revenue $224,000.'},
  {id:'t5',ask:'$20,000 · 36 months',g:'later',t:'11:00 AM',day:'Tue',who:'SoFi personal loan',kind:'Loan',url:'https://www.sofi.com/personal-loans/',how:'$20,000, 36 months, option from the plan call above. If SoFi asks for income documents: close it and resubmit Thu Dec 3.'},
  {id:'t6',mem:'Capital One',ask:'Any increase',g:'later',t:'12:15 PM',day:'Tue',who:'Capital One limit increase',kind:'Limit',url:'',how:'Request the increase from inside his Capital One app or account. Bonus, not counted. Don’t call if declined.'},
- {id:'t7',ask:'$8,000 (bonus)',g:'later',t:'After all',day:'Tue',who:'Citi Strata (bonus)',kind:'Card',url:'',how:'$8,000, after all decisions, with all three credit reports frozen. Unfreeze before the car purchase.'}
+ {id:'t7',ask:'$8,000 (bonus)',g:'later',t:'After all',day:'Tue',who:'Citi Strata (bonus)',kind:'Card',url:'',how:'$8,000, after all decisions, with all three credit reports frozen. Unfreeze before the car purchase.'},
+{id:'amex',mem:'Amex',hold:true,ask:'Pending Advisor Confirmation',g:'later',t:'Final step',day:'Tue',who:'Amex Blue Cash Everyday',kind:'Card',url:'',how:'Run the pre-approval only (sign in at americanexpress.com and check your card offers). Do not apply until your advisor confirms.'}
 ];
 const KEY='fdw-v1';let st={};
 try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){st={}}
@@ -130,7 +132,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const opts=[['','Not done yet'],['yes','Prequalified / approved'],['no','No offer / declined'],['skip','Skipped']];
 const rowHTML=it=>`<li class="row" id="r-${it.id}">
  <div class="time">${it.t}<small>${it.day||'Today'} · ${it.kind}</small></div>
- <div><div class="who">${it.who}</div>${it.mem?`<div class="mem">Existing member · Sign in to your ${it.mem} account first</div>`:''}${it.ask?`<div class="ask"><span>${it.g==='today'?'Plan to ask for':'Ask for'}</span> ${it.ask}</div>`:''}
+ <div><div class="who">${it.who}</div>${it.mem?`<div class="mem">Existing member · Sign in to your ${it.mem} account first</div>`:''}${it.ask?(it.hold?`<div class="ask hold">${it.ask}</div>`:`<div class="ask"><span>${it.g==='today'?'Plan to ask for':'Ask for'}</span> ${it.ask}</div>`):''}
   <p class="how">${it.links?it.links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`).join(' · ')+' · ':it.url?`<a href="${it.url}" target="_blank" rel="noopener">Open ${it.who} page</a> · `:''}${it.how}</p>
   <div class="fields">
    <div class="st"><label for="${it.id}-s">Result</label><select id="${it.id}-s">${opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>
